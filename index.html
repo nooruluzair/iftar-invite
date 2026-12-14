@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iftar invitation</title>
+<meta name="claude:search" content="An interactive Ramadan iftar invitation: a cream envelope with gold geometric trim and a gold crescent wax seal opens with a tap, its flap lifts to show a navy star-lattice lining, and an arched gold-framed card slides out with host, date, Maghrib time and venue. Scrolling reveals framed pages: save the date with a live countdown and add-to-calendar, location with Google Maps, RSVP on WhatsApp, the menu, the iftar dua and a closing note. A host editor fills in the details and builds a personal share link. Watercolour night sky with mosque skyline, hanging lanterns and drifting gold sparkles, like a luxury e-invite.">
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta property="og:title" content="You're invited to iftar">
+<meta property="og:description" content="Tap to open your invitation">
+<link rel="preload" as="image" href="img/env-front.webp"><link rel="preload" as="image" href="img/env-flap.webp"><link rel="preload" as="image" href="img/seal.webp"><link rel="preload" as="image" href="img/sky.webp"><link rel="preload" as="image" href="img/env-flap-in.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Pinyon+Script&family=Marcellus&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, festive, quiet; one lovely object on one screen
+   IDEA: a sealed paper envelope handed to a guest, opened at dusk
+   PICTURE: Noor's watercolour and gold-foil art: sky, envelope, seal, lanterns, arched card
+   COLOUR and TYPE: navy and antique gold (emerald, blush presets); Marcellus + Jost, Amiri for Arabic
+   LAYOUT: one centred column, envelope then card; editor is a calm single-column form */
+:root{--gold:#a8822e;--gold2:#ecd394;--ink:#1d2236;--soft:#5d6278;--on:#f6efdc;--sky:#0f1d3d;--skyf:none}
+[data-pal=emerald]{--sky:#0b3229;--skyf:hue-rotate(-62deg) saturate(1.1);--ink:#16261f;--soft:#56685f}
+[data-pal=blush]{--sky:#e9c9c4;--skyf:hue-rotate(150deg) saturate(.35) brightness(1.9);--ink:#3e2a2c;--soft:#7a6264;--on:#4a3134;--gold:#9a7430}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;font:16px/1.55 Jost,system-ui,sans-serif;color:var(--on);overflow-x:clip;background:var(--sky)}
+.sky{position:fixed;inset:0;z-index:0;background:url(img/sky.webp) center bottom/cover no-repeat;filter:var(--skyf);transition:filter .4s}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.lanterns{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:0 5vw;pointer-events:none;z-index:1}
+.lanterns img{width:clamp(40px,9vw,64px);height:auto;filter:drop-shadow(0 0 18px rgba(255,200,110,.55));animation:sway 5s ease-in-out infinite;transform-origin:top center;margin-top:-30px;will-change:transform}
+.lanterns img:nth-child(2){width:clamp(30px,6vw,46px);margin-top:-60px;animation-delay:-2s}
+.lanterns img:nth-child(3){margin-top:-10px;animation-delay:-3.5s}
+@keyframes sway{50%{transform:rotate(3deg)}}
+@keyframes glow{50%{opacity:.55}}
+main{position:relative;z-index:2;min-height:100vh;display:grid;justify-items:center;align-items:start;padding:28px 14px 40px}
+#vEnv{position:fixed;inset:0;z-index:3;display:grid;justify-items:center;align-items:start;padding:clamp(64px,26vh,300px) 14px 40px;transition:opacity .55s ease,transform .55s ease;will-change:opacity,transform}
+#vEnv[hidden],.demo-ed[hidden]{display:none}
+#vEnv.leave{opacity:0;transform:translate3d(0,-30px,0) scale(1.03);pointer-events:none}
+.veil{position:fixed;inset:0;z-index:9;background:var(--sky);display:grid;place-items:center;transition:opacity .7s ease}
+.veil img{width:72px;animation:glow 1.6s infinite}
+.ready .veil{opacity:0;pointer-events:none}
+.view[hidden]{display:none}
+
+/* envelope: one picture split into body and flap */
+.stage{width:min(92vw,420px);display:grid;justify-items:center;gap:22px}
+.env{position:relative;width:100%;aspect-ratio:900/582;cursor:pointer;perspective:1400px;border:0;background:none;padding:0;font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;container-type:inline-size}
+.env>.shade{inset:auto 4% -7% 4%;height:16%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);z-index:0}
+.env:focus-visible{outline:2px solid var(--gold2);outline-offset:10px;border-radius:6px}
+.env>span{position:absolute;inset:0;display:block}
+.back{inset:1.5% 1% 1% 1%!important;background:linear-gradient(#e6d9bb,#f1e7cf 60%);border-radius:4px;box-shadow:inset 0 10px 18px rgba(0,0,0,.18)}
+.front,.face,.inside,.mini{will-change:transform}
+.front{background:url(img/env-front.webp) 0 0/100% 100% no-repeat}
+.front{z-index:3}
+.flap{z-index:4;bottom:auto!important;height:74.9%;transform-origin:50% 0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.45,0,.25,1) .12s;will-change:transform}
+.face,.inside{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face{background:url(img/env-flap.webp) 0 0/100% 100% no-repeat}
+.inside{transform:rotateX(180deg);background:url(img/env-flap-in.webp) 0 0/100% 100% no-repeat}
+.seal{position:absolute;left:50%;top:74.5%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:5;background:url(img/seal.webp) center/contain no-repeat;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35));transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .3s ease .12s}
+.mini{left:9%!important;right:9%!important;top:5%!important;height:88%;z-index:2;background:url(img/frame-top.webp) top/100% auto no-repeat,url(img/frame-mid.webp) 0 0/100% 100% no-repeat;border-radius:3px;text-align:center;color:#1d2236;padding-top:17cqw;}
+.mini b,.mini i,.mini em{display:block;font-style:normal;font-weight:400}
+.mini b{font:700 6.2cqw/1.2 Amiri,serif;color:#a8822e}
+.mini i{font-size:2.9cqw;color:#5d6278;margin-top:.6cqw}
+.mini em{font:5.6cqw/1.1 Marcellus,serif;margin-top:.6cqw;padding:0 6cqw}
+.mini small{display:block;font-size:3cqw;margin-top:1cqw;color:#5d6278}
+
+.env.open .seal{transform:translate(-50%,-50%) scale(1.18);opacity:0}
+.env.open .flap{transform:rotateX(180deg)}
+.env.flat .flap{z-index:1}
+.mini{transition:transform 1.25s cubic-bezier(.4,0,.2,1) .7s}
+.env.open .mini{transform:translate3d(0,-112%,0)}
+.env.fwd .mini{z-index:6;transform:translate3d(0,-34%,0) scale(1.16);transition:transform .8s cubic-bezier(.3,.7,.2,1);box-shadow:0 18px 30px -10px rgba(0,0,0,.5)}
+.env>.seal{inset:auto;left:50%;top:74.5%}
+@media (hover:hover){.env:not(.open):hover .seal{transform:translate(-50%,-50%) scale(1.06)}}
+.env.open~.hint{opacity:0;animation:none;transition:opacity .3s}
+.hint{font:500 16px Jost,sans-serif;letter-spacing:.03em;color:#fff6dc;margin:0;text-shadow:0 1px 8px rgba(0,0,0,.7);animation:glow 2.6s infinite}
+@media (max-height:620px){.stage{gap:12px}.salam{font-size:34px}.toen{font-size:17px}}
+.to{text-align:center;margin:0}.to p{margin:0}
+.salam{font:700 clamp(38px,11vw,56px)/1.75 Amiri,serif;padding:0 .2em;margin-bottom:-.3em!important;background:linear-gradient(180deg,#fff3c8 0%,#ecd394 45%,#c9a04a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
+.toen{font:500 clamp(19px,5.4vw,24px)/1.3 Marcellus,serif;letter-spacing:.05em;color:#f8ecd0;text-shadow:0 2px 10px rgba(0,0,0,.55);margin-top:2px!important}
+[data-pal=blush] .toen{color:#4a3134;text-shadow:none}
+
+/* card on Noor's arched frame: top, stretched middle, bottom */
+.card{--w:min(94vw,440px);width:var(--w);min-height:calc(var(--w)*1.5);color:var(--ink);text-align:center;position:relative;
+ background:url(img/frame-top.webp) top/100% auto no-repeat,url(img/frame-bot.webp) bottom/100% auto no-repeat,url(img/frame-mid.webp) 0 0/100% 100% no-repeat;
+ padding:calc(var(--w)*.25) calc(var(--w)*.13) calc(var(--w)*.27);box-shadow:0 40px 80px -30px rgba(0,0,0,.75);animation:rise 1s cubic-bezier(.2,.8,.2,1) .2s both;display:flex;flex-direction:column;justify-content:center}
+@keyframes rise{from{opacity:0;transform:translateY(36px) scale(.96)}}
+.pre{visibility:hidden}.pre .card{animation:none}html.envmode{overflow:hidden}
+.lanterns.busy img{animation-play-state:paused}
+.ar{font:700 32px/1.3 Amiri,serif;color:var(--gold);margin:0}
+.kick{font-size:14px;color:var(--soft);margin:4px 0 0}
+h1{font:400 clamp(28px,7.6vw,38px)/1.08 Marcellus,serif;margin:4px 0 6px;text-wrap:balance}
+.host{font-size:17px;margin:0 0 12px}
+.rule{width:78%;height:auto;margin:0 auto 16px;display:block}
+dl{display:grid;gap:10px;margin:0 0 16px}
+dt{font-size:13px;color:var(--soft)}
+dd{margin:0;font:19px/1.3 Marcellus,serif}
+.big{font-size:30px;color:var(--gold)}
+.count{font-size:14px;color:var(--soft);margin:-6px 0 14px}
+.note{font-style:italic;font-size:15px;color:var(--soft);margin:0 0 16px}
+.acts{display:grid;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border-radius:999px;text-decoration:none;font:500 16px Jost,sans-serif;border:1px solid var(--gold);color:var(--ink);background:rgba(255,255,255,.35);cursor:pointer;padding:0 16px}
+.btn.pri{background:linear-gradient(#c9a04a,#a8822e);color:#fff;border-color:#a8822e}
+.btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.btn svg{width:20px;height:20px;flex:none}
+details{margin-top:14px;border-top:1px solid rgba(168,130,46,.35);padding-top:10px}
+summary{cursor:pointer;font:17px Marcellus,serif;color:var(--gold);min-height:36px;list-style:none}
+summary::-webkit-details-marker{display:none}
+.dua{font:400 23px/1.8 Amiri,serif;direction:rtl;margin:6px 0 4px}
+.tr{font-size:15px;color:var(--soft);margin:0}
+.menu{white-space:pre-line;font-size:16px;margin:6px 0 0}
+.demo-ed{display:block;margin:0 auto;background:none;border:0;color:var(--gold);font:14px Jost,sans-serif;cursor:pointer;min-height:40px}
+#vCard{display:grid;gap:22px;justify-items:center}#vCard[hidden]{display:none}
+.more{margin:16px 0 0;font-size:14px;color:var(--soft);display:grid;justify-items:center}
+.pg{--w:min(94vw,440px);width:var(--w);min-height:calc(var(--w)*1.5);color:var(--ink);text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;
+ background:url(img/frame-top.webp) top/100% auto no-repeat,url(img/frame-bot.webp) bottom/100% auto no-repeat,url(img/frame-mid.webp) 0 0/100% 100% no-repeat;
+ padding:calc(var(--w)*.27) calc(var(--w)*.13) calc(var(--w)*.27);box-shadow:0 40px 80px -30px rgba(0,0,0,.75)}
+.pg[hidden]{display:none}
+
+.pg>*{opacity:0;transform:translateY(18px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.pg.in>*{opacity:1;transform:none}
+.pg.in>:nth-child(2){transition-delay:.12s}.pg.in>:nth-child(3){transition-delay:.24s}.pg.in>:nth-child(4){transition-delay:.36s}.pg.in>:nth-child(5){transition-delay:.48s}.pg.in>:nth-child(n+6){transition-delay:.6s}
+.pg p,.pg h2{margin:0}
+.pg .dua{margin:12px 0 4px;font-size:clamp(22px,6.4vw,28px);font-weight:700}
+.translit{font-size:15px;font-style:italic;color:var(--ink);max-width:32ch}
+.scr{font:400 clamp(38px,10.5vw,50px)/1.05 'Pinyon Script',cursive;color:var(--gold);text-wrap:balance}
+.end .scr{font-size:clamp(32px,8.6vw,42px)}
+.day,.mon{font:20px Marcellus,serif;letter-spacing:.04em}
+.num{font:400 clamp(64px,19vw,92px)/1 Marcellus,serif;color:var(--gold)}
+.lab{font-size:14px;color:var(--soft)}.tm{font:26px Marcellus,serif}
+.cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;margin:10px 0 12px}
+.cd div{border:1px solid rgba(168,130,46,.45);border-radius:10px;padding:8px 0;background:rgba(255,255,255,.35)}
+.cd b{display:block;font:400 24px/1.1 Marcellus,serif;font-variant-numeric:tabular-nums}.cd span{font-size:12px;color:var(--soft)}
+.pg .btn{width:100%}
+.pic{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 60%;border-radius:999px 999px 10px 10px;border:2px solid rgba(168,130,46,.6);margin:6px 0}
+.ven{font:20px/1.35 Marcellus,serif;margin-bottom:10px!important}
+.rsvp{font:400 clamp(72px,22vw,104px)/1 Marcellus,serif;color:var(--gold);letter-spacing:.06em}
+.txt{font-size:17px;max-width:30ch;margin-bottom:10px!important}
+.small2{font-size:14px;color:var(--soft)}
+.dishes{list-style:none;padding:0;margin:4px 0;font:20px/1.4 Marcellus,serif;display:grid;gap:10px}
+.dishes li::after{content:"✦";display:block;font-size:10px;color:var(--gold);margin-top:8px}.dishes li:last-child::after{content:none}
+.again{margin-top:10px;background:none;border:0;color:var(--soft);font:14px Jost,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px}
+
+/* editor */
+.ed{width:min(94vw,520px);background:#fbf6ea;color:#1d2236;border-radius:12px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.7)}
+.ed .art{display:block;width:100%;height:190px;object-fit:cover;object-position:center 62%}
+.ed .in{padding:24px 22px 28px}
+.ed h2{font:400 28px/1.1 Marcellus,serif;margin:0 0 4px}
+.ed p.sub{color:#5d6278;margin:0 0 18px;font-size:15px}
+label{display:block;font-size:14px;color:#5d6278;margin:14px 0 6px}
+input,textarea{width:100%;font:16px Jost,sans-serif;padding:11px 12px;border:1px solid #cfc3a6;border-radius:8px;background:#fff;color:#1d2236}
+input:focus,textarea:focus{outline:2px solid #c9a04a;border-color:#c9a04a}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.pals{display:flex;gap:10px;flex-wrap:wrap}
+.pals button{flex:1 1 90px;min-height:48px;border-radius:8px;border:2px solid transparent;cursor:pointer;font:15px Jost,sans-serif;color:#fff}
+.pals button[aria-pressed=true]{border-color:#c9a04a;box-shadow:0 0 0 2px #fff inset}
+.chk{display:flex;gap:10px;align-items:center;color:#1d2236;font-size:15px;margin-top:14px;min-height:32px}
+.chk input{width:22px;height:22px;accent-color:#c9a04a}
+.out{margin-top:20px;display:grid;gap:10px}
+.ed .btn{color:#1d2236}.ed .btn.pri{color:#fff}
+.link{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:13px/1.4 ui-monospace,monospace;background:#f1ead8;border-radius:8px;padding:10px;overflow-wrap:anywhere;color:#3a3a3a}
+.small{font-size:13px;color:#5d6278}
+.fab{position:fixed;right:14px;bottom:14px;z-index:5;background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:0 16px;min-height:44px;font:14px Jost,sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="veil" aria-hidden="true"><img src="img/seal.webp" alt=""></div>
+<div class="sky" aria-hidden="true"></div>
+<canvas id="fx"></canvas>
+<div class="lanterns" aria-hidden="true">
+ <img src="img/lantern.webp" alt=""><img src="img/lantern.webp" alt=""><img src="img/lantern.webp" alt="">
+</div>
+
+<main>
+ <section class="view" id="vEnv">
+  <div class="stage">
+   <div class="to"><p class="salam" lang="ar">السَّلَامُ عَلَيْكُمْ</p><p class="toen" id="toLine">Assalamu Alaikum</p></div>
+   <button class="env" id="env" aria-label="Open the invitation">
+    <span class="shade"></span>
+    <span class="back"></span>
+    <span class="mini"><b id="mAr" lang="ar">رمضان كريم</b><i>You are invited to</i><em id="mTitle"></em><small id="mHost"></small></span>
+    <span class="front"></span>
+    <span class="flap"><span class="face"></span><span class="inside"></span></span>
+    <span class="seal"></span>
+   </button>
+   <p class="hint">Tap the seal to open</p>
+  </div>
+ </section>
+
+ <section class="view" id="vCard" hidden>
+  <article class="card">
+   <p class="ar" id="cAr" lang="ar">رمضان كريم</p>
+   <p class="kick">Please join us for</p>
+   <h1 id="cTitle"></h1>
+   <p class="host" id="cHost"></p>
+   <img class="rule" src="img/divider.webp" alt="">
+   <dl>
+    <div><dt>Date</dt><dd id="cDate"></dd></div>
+    <div><dt>Maghrib, iftar served at</dt><dd class="big" id="cTime"></dd></div>
+    <div><dt>Venue</dt><dd id="cVenue"></dd></div>
+   </dl>
+   <p class="count" id="cCount"></p>
+   <p class="note" id="cNote"></p>
+   <div class="acts">
+    <a class="btn pri" id="bWa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.300 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg>RSVP on WhatsApp</a>
+   </div>
+   <p class="more">Scroll down for more</p>
+  </article>
+
+  <section class="pg" aria-label="Save the date">
+   <h2 class="scr">Save the date</h2>
+   <p class="day" id="sDay"></p>
+   <p class="num" id="sNum"></p>
+   <p class="mon" id="sMon"></p>
+   <img class="rule" src="img/divider.webp" alt="">
+   <p class="lab">Iftar at Maghrib</p><p class="tm" id="sTime"></p>
+   <div class="cd" id="cd"><div><b id="cdD">0</b><span>days</span></div><div><b id="cdH">0</b><span>hours</span></div><div><b id="cdM">0</b><span>mins</span></div><div><b id="cdS">0</b><span>secs</span></div></div>
+   <a class="btn" id="bCal" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Add to calendar</a>
+  </section>
+
+  <section class="pg" aria-label="Location">
+   <h2 class="scr">Join us at</h2>
+   <img class="pic" src="img/nightscape.webp" alt="">
+   <p class="ven" id="lVenue"></p>
+   <a class="btn" id="bMap" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Open in Google Maps</a>
+  </section>
+
+  <section class="pg" aria-label="RSVP">
+   <p class="kick">Please</p>
+   <h2 class="rsvp">RSVP</h2>
+   <img class="rule" src="img/divider.webp" alt="">
+   <p class="txt">Let us know if you can join us, and how many guests are coming.</p>
+   <a class="btn pri" id="bWa2" target="_blank" rel="noopener">Reply on WhatsApp</a>
+   <p class="small2" id="waNum"></p>
+  </section>
+
+  <section class="pg" id="dMenu" aria-label="Menu">
+   <h2 class="scr">Tonight's menu</h2>
+   <img class="rule" src="img/divider.webp" alt="">
+   <ul class="dishes" id="cMenu"></ul>
+  </section>
+
+  <section class="pg" id="dDua" aria-label="Dua">
+   <h2 class="scr">Iftar dua</h2>
+   <p class="dua" lang="ar">اللَّهُمَّ إِنِّي لَكَ صُمْتُ وَبِكَ آمَنْتُ وَعَلَيْكَ تَوَكَّلْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ</p>
+   <p class="translit">Allahumma inni laka sumtu wa bika aamantu wa alayka tawakkaltu wa ala rizqika aftartu</p>
+   <img class="rule" src="img/divider.webp" alt="">
+   <p class="tr">“O Allah, I fasted for You, I believe in You, I put my trust in You, and I break my fast with Your provision.”</p>
+  </section>
+
+  <section class="pg end" aria-label="Closing">
+   <p class="ar" lang="ar">رمضان كريم</p>
+   <h2 class="scr">We can't wait to break our fast with you</h2>
+   <p class="host" id="eHost"></p>
+   <button class="again" id="again">Close the envelope again</button>
+   <button class="demo-ed" id="edLink" type="button">Edit details (seller demo)</button>
+  </section>
+ </section>
+
+ <section class="view" id="vEd" hidden>
+  <form class="ed" id="form" autocomplete="off">
+   <img class="art" src="img/nightscape.webp" alt="">
+   <div class="in">
+   <h2>Make your invitation</h2>
+   <p class="sub">Fill in your details, preview your invitation, then send your personal link on WhatsApp.</p>
+   <label for="fHost">Host names</label><input id="fHost" maxlength="80">
+   <label for="fTitle">Event title</label><input id="fTitle" maxlength="60">
+   <label for="fGuest">Greeting under the Salam</label><input id="fGuest" maxlength="60" placeholder="e.g. Assalamu Alaikum, Aisha & family">
+   <div class="row">
+    <div><label for="fDate">Date</label><input id="fDate" type="date"></div>
+    <div><label for="fTime">Maghrib time</label><input id="fTime" type="time"></div>
+   </div>
+   <label for="fVenue">Venue name and address</label><input id="fVenue" maxlength="140">
+   <label for="fWa">WhatsApp number for RSVPs, with country code</label><input id="fWa" inputmode="tel" maxlength="20" placeholder="e.g. 44 7700 900123">
+   <label for="fNote">Short note (optional)</label><input id="fNote" maxlength="120">
+   <label for="fMenu">Menu, one dish per line (optional)</label><textarea id="fMenu" rows="4" maxlength="400"></textarea>
+   <div hidden><label>Colour style</label>
+   <div class="pals" id="pals">
+    <button type="button" data-p="navy" style="background:#1d3466">Navy &amp; gold</button>
+    <button type="button" data-p="emerald" style="background:#14563f">Emerald &amp; gold</button>
+    <button type="button" data-p="blush" style="background:#d9a9a2;color:#3e2a2c">Blush &amp; gold</button>
+   </div></div>
+   <label class="chk"><input type="checkbox" id="fAr"> Show Arabic “Ramadan Kareem”</label>
+   <label class="chk"><input type="checkbox" id="fDua"> Include the iftar dua</label>
+   <div class="out">
+    <button class="btn pri" type="submit">Preview my invitation</button>
+    <a class="btn" id="sendWa" target="_blank" rel="noopener">Send on WhatsApp</a>
+    <button class="btn" type="button" id="copy">Copy my share link</button>
+    <div class="link" id="link"></div>
+    <p class="small" id="msg">Your details live inside the link itself, so nothing is stored on a server.</p>
+   </div>
+   </div>
+  </form>
+ </section>
+</main>
+<button class="fab" id="fab">Edit details</button>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const sample0={h:"The Rahman family",t:"An Iftar Evening",g:"Assalamu Alaikum",d:"2027-02-20",m:"17:42",v:"Al Noor Community Hall, 12 Crescent Road, Leicester",w:"447700900123",n:"Come hungry, leave with full hearts.",u:"Dates & laban\nLentil soup\nLamb biryani\nKunafa & mint tea",p:"navy",a:1,q:1};
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
+function fromUrl(){
+ const m=(location.search+location.hash).match(/[?#&]i=([\w-]+)/);
+ if(m){try{return Object.assign({},sample,dec(m[1]))}catch(e){}}
+ return null;
+}
+const sample=Object.assign({},sample0,{p:'navy'});let data=fromUrl(), demo=!data; data=data||{...sample};
+
+const pad=n=>String(n).padStart(2,'0');
+function parseDT(d,t){const [y,mo,da]=(d||'').split('-').map(Number);const [h,mi]=(t||'18:00').split(':').map(Number);return new Date(y,(mo||1)-1,da||1,h||0,mi||0)}
+function fmtTime(t){const [h,m]=(t||'').split(':').map(Number);if(isNaN(h))return '';return ((h%12)||12)+':'+pad(m||0)+(h<12?' am':' pm')}
+function render(){
+ document.documentElement.dataset.pal='navy';
+ const dt=parseDT(data.d,data.m);
+ $('cTitle').textContent=data.t||'Iftar';
+ $('cHost').textContent=data.h?'hosted by '+data.h:'';
+ $('cDate').textContent=isNaN(dt)?'':dt.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ $('cTime').textContent=fmtTime(data.m);
+ $('cVenue').textContent=data.v||'';
+ $('cNote').textContent=data.n||'';$('cNote').hidden=!data.n;
+ $('cAr').hidden=!data.a;
+ $('toLine').textContent=data.g||'Assalamu Alaikum';$('mTitle').textContent=data.t||'Iftar';$('mHost').textContent=data.h?'with '+data.h:'';$('mAr').hidden=!data.a;
+ $('cMenu').innerHTML='';for(const d of (data.u||'').split('\n').map(x=>x.trim()).filter(Boolean)){const li=document.createElement('li');li.textContent=d;$('cMenu').appendChild(li)}
+ $('sDay').textContent=isNaN(dt)?'':dt.toLocaleDateString('en-GB',{weekday:'long'});$('sNum').textContent=isNaN(dt)?'':dt.getDate();$('sMon').textContent=isNaN(dt)?'':dt.toLocaleDateString('en-GB',{month:'long',year:'numeric'});$('sTime').textContent=fmtTime(data.m);$('lVenue').textContent=data.v||'';$('eHost').textContent=data.h?'With love, '+data.h:'';$('waNum').textContent=data.w?'+'+String(data.w).replace(/\D/g,''):'';window.__dt=dt;$('dMenu').hidden=!data.u;$('dDua').hidden=!data.q;
+ const today=new Date();today.setHours(0,0,0,0);const day=new Date(dt);day.setHours(0,0,0,0);
+ const diff=Math.round((day-today)/864e5);
+ $('cCount').textContent=diff>1?'In '+diff+' days':diff===1?'Tomorrow evening':diff===0?'This evening':'';
+ const msg=`Assalamu alaikum! Thank you for the invitation to ${data.t||'iftar'} on ${$('cDate').textContent}. We would love to come. Number of guests: `;
+ $('bWa').href='https://wa.me/'+(data.w||'').replace(/\D/g,'')+'?text='+encodeURIComponent(msg);
+ $('bWa2').href=$('bWa').href;$('bMap').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(data.v||'');
+ const st=dt, en=new Date(dt.getTime()+3*36e5);
+ const f=x=>x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate())+'T'+pad(x.getHours())+pad(x.getMinutes())+'00';
+ $('bCal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent((data.t||'Iftar')+(data.h?' with '+data.h:''))+'&dates='+f(st)+'/'+f(en)+'&location='+encodeURIComponent(data.v||'')+'&details='+encodeURIComponent('Iftar at Maghrib, '+fmtTime(data.m)+'.');
+}
+
+function show(v){for(const s of ['vEnv','vCard','vEd'])$(s).hidden=s!==v&&!(v==='vEnv'&&s==='vCard');$('vCard').classList.toggle('pre',v==='vEnv');document.documentElement.classList.toggle('envmode',v==='vEnv');$('vEnv').classList.remove('leave');$('fab').hidden=!demo||v!=='vEnv';$('edLink').hidden=!demo;window.scrollTo(0,0)}
+function closeEnv(){$('env').classList.remove('open','flat','fwd');show('vEnv')}
+$('env').addEventListener('click',()=>{
+ const e=$('env');if(e.classList.contains('open'))return;e.classList.add('open');
+ const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
+ $('fab').hidden=true;
+ const H=document.documentElement,L=document.querySelector('.lanterns');window.__busy=1;L.classList.add('busy');
+ setTimeout(()=>e.classList.add('flat'),rm?0:560);
+ setTimeout(()=>e.classList.add('fwd'),rm?0:2000);
+ setTimeout(()=>{window.scrollTo(0,0);$('vCard').classList.remove('pre');$('vCard').hidden=false;H.classList.remove('envmode');$('vEnv').classList.add('leave');window.__reobs&&window.__reobs();
+  setTimeout(()=>{$('vEnv').hidden=true;$('vEnv').classList.remove('leave');L.classList.remove('busy');window.__busy=0},rm?0:600)},rm?0:3000);
+});
+$('again').addEventListener('click',closeEnv);
+
+/* editor */
+const F={h:'fHost',t:'fTitle',g:'fGuest',d:'fDate',m:'fTime',v:'fVenue',w:'fWa',n:'fNote',u:'fMenu'};
+function fill(){for(const k in F)$(F[k]).value=data[k]||'';$('fAr').checked=!!data.a;$('fDua').checked=!!data.q;marks()}
+function read(){for(const k in F)data[k]=$(F[k]).value.trim();data.a=$('fAr').checked?1:0;data.q=$('fDua').checked?1:0}
+function marks(){for(const b of $('pals').children)b.setAttribute('aria-pressed',b.dataset.p===data.p)}
+function shareLink(){const base=location.href.split(/[?#]/)[0];return base+'?i='+enc(data)}
+function updLink(){read();render();$('link').textContent=shareLink();$('sendWa').href='https://wa.me/?text='+encodeURIComponent('Assalamu Alaikum! You are invited to '+(data.t||'iftar')+'. Tap to open your invitation: '+shareLink());try{localStorage.setItem('iftarDraft',JSON.stringify(data))}catch(e){}}
+$('pals').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;data.p=b.dataset.p;marks();updLink()});
+$('form').addEventListener('input',updLink);
+$('form').addEventListener('submit',e=>{e.preventDefault();updLink();closeEnv()});
+$('copy').addEventListener('click',async()=>{updLink();try{await navigator.clipboard.writeText(shareLink());$('msg').textContent='Link copied. Paste it into WhatsApp to send.'}catch(e){$('msg').textContent='Copy was blocked here. Press and hold the link above to copy it.'}});
+function openEd(){if(location.hash!=='#editor')location.hash='editor';else{fill();updLink();show('vEd')}}
+$('fab').addEventListener('click',openEd);$('edLink').addEventListener('click',openEd);
+function route(){if(location.hash==='#editor'&&demo){fill();updLink();show('vEd')}else{render();closeEnv()}}
+if(demo){try{const s=JSON.parse(localStorage.getItem('iftarDraft'));if(s&&s.d){data=Object.assign({},sample,s);if(data.g==='Dear friends')data.g=sample.g}}catch(e){}}
+addEventListener('hashchange',route);
+render();route();
+
+/* countdown and page reveal */
+{const p2=n=>String(Math.max(0,n)).padStart(2,'0');
+ const cd=()=>{const ms=(window.__dt||0)-Date.now();const t=Math.max(0,Math.floor(ms/1000));$('cdD').textContent=Math.floor(t/86400);$('cdH').textContent=p2(Math.floor(t%86400/3600));$('cdM').textContent=p2(Math.floor(t%3600/60));$('cdS').textContent=p2(t%60)};
+ cd();setInterval(cd,1000);
+ const io='IntersectionObserver' in window?new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&!$('vCard').classList.contains('pre')){e.target.classList.add('in');io.unobserve(e.target)}},{threshold:.18}):null;
+ addEventListener('scroll',()=>{if($('vCard').classList.contains('pre'))return;for(const g of document.querySelectorAll('.pg:not(.in)')){const r=g.getBoundingClientRect();if(r.top<innerHeight*.9&&r.bottom>0)g.classList.add('in')}},{passive:true});
+ window.__reobs=()=>{for(const g of document.querySelectorAll('.pg'))io?(io.unobserve(g),io.observe(g)):g.classList.add('in')};window.__reobs();
+ $('again').addEventListener('click',()=>{for(const g of document.querySelectorAll('.pg')){g.classList.remove('in');io&&io.observe(g)}});}
+/* reveal when ready */
+{const art=['env-front','env-flap','env-flap-in','seal','sky','liner','frame-top','frame-mid','frame-bot','divider','lantern'].map(n=>{const i=new Image();i.src='img/'+n+'.webp';return i.decode?i.decode().catch(()=>{}):Promise.resolve()});
+ const go=()=>document.documentElement.classList.add('ready');
+ Promise.all([...art,document.fonts?document.fonts.ready:0]).then(go);setTimeout(go,2500)}
+/* sparkles */
+const cv=$('fx'),cx=cv.getContext('2d');let W,H,P=[];
+const DPR=Math.min(devicePixelRatio||1,1.5);function size(){W=cv.width=innerWidth*DPR;H=cv.height=innerHeight*DPR;P=Array.from({length:Math.min(40,Math.round(innerWidth/10))},()=>({x:Math.random()*W,y:Math.random()*H,r:(Math.random()*1.4+.5)*DPR,s:Math.random()*.25+.05,ph:Math.random()*6.3}))}
+size();addEventListener('resize',size);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let last=0;function tick(t){if(!still)requestAnimationFrame(tick);if(t-last<32||window.__busy)return;last=t;cx.clearRect(0,0,W,H);for(const p of P){const a=.35+.65*Math.abs(Math.sin(t/900+p.ph));cx.globalAlpha=a;cx.fillStyle=data.p==='blush'?'#b48a3c':'#ecd394';cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill();if(!still){p.y-=p.s*2*DPR;if(p.y<-5){p.y=H+5;p.x=Math.random()*W}}}}
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
